@@ -1,0 +1,12 @@
+{
+    ".url": {
+        "folder-bind.Application": {
+            "title": "挂载外接存储",
+            "icon": "images/icon_{0}.png",
+            "type": "iframe",
+            "protocol": "http",
+            "url": "/cgi/ThirdParty/folder-bind/index.cgi/",
+            "allUsers": false
+        }
+    }
+}

@@ -1,0 +1,38 @@
+#!/bin/bash
+# 安装后：创建 helper 与 systemd 服务（开机恢复所有规则）
+set -u
+RULES="/etc/folder-bind.rules.json"
+UNIT="/etc/systemd/system/folder-bind.service"
+HELPER="/usr/local/sbin/folder-bind-helper.sh"
+
+# 初始化空规则文件（不覆盖已有）
+[ -f "$RULES" ] || echo '[]' > "$RULES"
+
+# helper 从 app 包内复制到稳定位置
+cp /var/apps/folder-bind/target/helper.sh "$HELPER" 2>/dev/null || \
+cp "$(dirname "$0")/../app/helper.sh" "$HELPER" 2>/dev/null || true
+chmod 755 "$HELPER"
+
+# 关键：fnOS 的 ThirdParty CGI 网关按应用根目录下的 ui/ 定位 index.cgi。
+# fnpack 打包把 UI 放在 target/ui/，这里建一个根级软链指过去，否则打开应用是空白页。
+ln -sfn /var/apps/folder-bind/target/ui /var/apps/folder-bind/ui
+
+cat > "$UNIT" <<'UNIT'
+[Unit]
+Description=Restore folder-bind mounts into fnOS My Files
+After=local-fs.target network.target
+Wants=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/folder-bind-helper.sh
+TimeoutStartSec=400
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+systemctl daemon-reload >/dev/null 2>&1 || true
+systemctl enable folder-bind.service >/dev/null 2>&1 || true
+exit 0

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>挂载外接存储</title>
+<style>
+  :root{--bg:#f5f6f8;--card:#fff;--line:#e5e7eb;--text:#1f2329;--sub:#646a73;--pri:#3370ff;--pri-h:#245bdb;--ok:#1f9d55;--warn:#d97706;--err:#e34d59}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:24px}
+  h1{font-size:22px;margin:0 0 4px}
+  .lead{color:var(--sub);margin:0 0 20px;font-size:13px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+  .card h2{font-size:16px;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+  .card h2 .n{display:inline-flex;width:22px;height:22px;background:var(--pri);color:#fff;border-radius:50%;font-size:12px;align-items:center;justify-content:center}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .device{border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:.15s;background:#fff}
+  .device:hover{border-color:var(--pri);background:#f7faff}
+  .device.sel{border-color:var(--pri);background:#eef4ff;box-shadow:0 0 0 1px var(--pri) inset}
+  .device .nm{font-weight:600;word-break:break-all}
+  .device .meta{color:var(--sub);font-size:12px;margin-top:3px}
+  .badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;background:#e8f5ee;color:var(--ok);margin-left:6px}
+  .badge.off{background:#f2f3f5;color:var(--sub)}
+  .crumb{font-size:12px;color:var(--sub);word-break:break-all;margin-bottom:8px}
+  .crumb a{color:var(--pri);cursor:pointer;text-decoration:none}
+  .crumb a:hover{text-decoration:underline}
+  .browser{border:1px solid var(--line);border-radius:9px;height:260px;overflow:auto;background:#fcfcfd}
+  .browser .row{padding:7px 12px;border-bottom:1px solid #f0f1f3;cursor:pointer;display:flex;align-items:center;gap:8px}
+  .browser .row:hover{background:#f0f5ff}
+  .browser .row.sel{background:#eef4ff}
+  .browser .ic{width:16px;text-align:center}
+  .browser .sz{margin-left:auto;color:var(--sub);font-size:11px}
+  .opts{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 14px}
+  .opts label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  .pathbox{background:#f7f8fa;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;word-break:break-all;color:var(--text)}
+  .pathbox code{font-family:ui-monospace,Consolas,monospace}
+  input[type=text]{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;outline:none}
+  input[type=text]:focus{border-color:var(--pri);box-shadow:0 0 0 2px rgba(51,112,255,.12)}
+  .lbl{display:block;font-size:12px;color:var(--sub);margin-bottom:6px}
+  button{border:0;border-radius:8px;padding:9px 18px;font-size:14px;cursor:pointer;font-weight:500}
+  .btn-pri{background:var(--pri);color:#fff}
+  .btn-pri:hover{background:var(--pri-h)}
+  .btn-pri:disabled{background:#b8c4da;cursor:not-allowed}
+  .btn-ghost{background:#f2f3f5;color:var(--text)}
+  .btn-ghost:hover{background:#e8eaed}
+  .btn-sm{padding:5px 12px;font-size:12px}
+  .btn-danger{background:#fdecee;color:var(--err)}
+  .actions{display:flex;gap:10px;align-items:center;margin-top:14px}
+  .hint{font-size:12px;color:var(--sub);margin-top:8px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #f0f1f3;vertical-align:middle}
+  th{color:var(--sub);font-weight:500;font-size:12px}
+  .mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;word-break:break-all}
+  .pill{padding:2px 8px;border-radius:10px;font-size:11px}
+  .pill.on{background:#e8f5ee;color:var(--ok)}
+  .pill.off{background:#f2f3f5;color:var(--sub)}
+  .empty{color:var(--sub);text-align:center;padding:22px;font-size:13px}
+  .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#1f2329;color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;z-index:99;opacity:0;transition:.25s;pointer-events:none}
+  .toast.show{opacity:1}
+  .toast.err{background:var(--err)}
+  .toast.ok{background:var(--ok)}
+  .note{background:#fffbe8;border:1px solid #fde68a;color:#8a6b00;padding:10px 14px;border-radius:8px;font-size:12px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>挂载外接存储</h1>
+  <p class="lead">把外接硬盘整盘或硬盘里的任意文件夹，映射为「我的文件」中的一个目录。挂载不改动硬盘数据，卸载随时可恢复。</p>
+  <div class="note">⚠️ 请勿在飞牛里对这块盘点「卸载/弹出」——挂载中的目录被占用会导致失败。所有管理都在这个页面完成。</div>
+
+  <div id="toast" class="toast"></div>
+
+  <div class="grid">
+    <div class="card">
+      <h2><span class="n">1</span>选择外接硬盘</h2>
+      <div id="devices">加载中…</div>
+      <button class="btn-ghost btn-sm" onclick="loadDevices()" style="margin-top:6px">刷新设备</button>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">2</span>浏览并选择文件夹</h2>
+      <div class="crumb" id="crumb"></div>
+      <div class="browser" id="browser"><div class="empty">请先选择左侧外接硬盘</div></div>
+      <div class="hint">点击文件夹进入；点「选择当前目录」可把当前所在目录作为挂载源。</div>
+      <button class="btn-ghost btn-sm" onclick="selectCurrent()" style="margin-top:8px">选择当前目录</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">3</span>挂载设置</h2>
+    <div class="opts">
+      <label><input type="radio" name="mode" value="disk" onchange="onModeChange()"> 挂载整个硬盘</label>
+      <label><input type="radio" name="mode" value="folder" checked onchange="onModeChange()"> 挂载所选文件夹</label>
+    </div>
+    <div class="pathbox">源路径：<code id="srcPath">（尚未选择）</code></div>
+    <div style="margin-top:14px;max-width:420px">
+      <label class="lbl">在「我的文件」中显示的名字</label>
+      <input type="text" id="mountName" placeholder="例如：下载盘">
+    </div>
+    <div class="actions">
+      <button class="btn-pri" id="applyBtn" disabled onclick="apply()">挂载到我的文件</button>
+      <span class="hint" id="applyHint">请先选择硬盘或文件夹</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">4</span>已挂载的规则</h2>
+    <table>
+      <thead><tr><th>显示名</th><th>源路径</th><th>在「我的文件」中的位置</th><th>状态</th><th>操作</th></tr></thead>
+      <tbody id="rules"><tr><td colspan="5" class="empty">加载中…</td></tr></tbody>
+    </table>
+    <div class="hint">删除规则会取消挂载，并移除「我的文件」里生成的空目录；硬盘上的文件永不删除。若目录里放了文件则会保留目录。</div>
+  </div>
+</div>
+
+<script>
+const API = '/cgi/ThirdParty/folder-bind/index.cgi';
+let chosen = null;       // {path, mode}
+let curPath = '/vol00';
+let curDiskName = '';    // 当前选中硬盘名（整盘模式默认名）
+let nameTouched = false; // 用户是否手动改过挂载名；改过则不再自动覆盖
+
+function toast(msg, type){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show ' + (type||'');
+  clearTimeout(t._t); t._t = setTimeout(()=>t.className='toast', 2600);
+}
+async function get(url){ return (await fetch(url)).json(); }
+async function post(url, data){
+  const body = new URLSearchParams(data).toString();
+  return (await fetch(url, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body})).json();
+}
+function modeVal(){ return document.querySelector('input[name=mode]:checked').value; }
+function lastSeg(p){ return (p||'').split('/').filter(Boolean).pop() || ''; }
+// 按当前模式与选择自动填充挂载名；用户手动改过则保留
+function autoName(mode){
+  if(nameTouched) return;
+  const n = mode==='disk' ? (curDiskName || lastSeg(chosen&&chosen.path) || '外接盘')
+                          : (lastSeg(chosen&&chosen.path) || '文件夹');
+  document.getElementById('mountName').value = n;
+  syncChoice();
+}
+// 切换整盘/文件夹模式时：同步源路径与默认名
+function onModeChange(){
+  if(!chosen) { syncChoice(); return; }
+  chosen.mode = modeVal();
+  // 整盘模式：源路径先回到硬盘根，再按模式命名
+  if(chosen.mode==='disk' && chosen.diskPath){
+    chosen.path = chosen.diskPath;
+  }
+  autoName(chosen.mode);
+  syncChoice();
+}
+
+async function loadDevices(){
+  const box = document.getElementById('devices');
+  box.innerHTML = '加载中…';
+  try{
+    const r = await get(API+'/api/devices');
+    if(!r.ok){ box.innerHTML='<div class="empty">读取失败</div>'; return; }
+    if(!r.devices.length){ box.innerHTML='<div class="empty">没有识别到外置设备</div>'; return; }
+    box.innerHTML = r.devices.map(d=>`
+      <div class="device ${chosen&&chosen.path===d.path&&chosen.mode==='disk'?'sel':''}" data-path="${d.path}">
+        <div class="nm">📁 ${d.name} ${d.mounted?'<span class="badge">已挂载</span>':'<span class="badge off">未挂载</span>'}</div>
+        <div class="meta">${d.fstype||'?'} · ${d.size||'?'} · ${d.source||d.path}</div>
+      </div>`).join('');
+    box.querySelectorAll('.device').forEach(el=>el.onclick=()=>{
+      document.querySelectorAll('.device').forEach(x=>x.classList.remove('sel'));
+      el.classList.add('sel');
+      chosen = {path: el.dataset.path, mode:'disk', diskPath: el.dataset.path};
+      curDiskName = lastSeg(el.dataset.path) || '外接盘';
+      document.querySelector('input[name=mode][value=disk]').checked = true;
+      nameTouched = false;
+      curPath = el.dataset.path;
+      autoName('disk');
+      browse(curPath);
+      syncChoice();
+    });
+  }catch(e){ box.innerHTML='<div class="empty">错误: '+e+'</div>'; }
+}
+
+async function browse(path){
+  curPath = path;
+  document.getElementById('crumb').innerHTML = `<a onclick="browse('/vol00')">/vol00</a>` +
+    (path.startsWith('/vol00') ? path.slice(6).split('/').filter(Boolean).map((s,i,arr)=>' / <a onclick="browse(\'/vol00/'+arr.slice(0,i+1).join('/')+'\')">'+s+'</a>').join('') : ' / '+path);
+  const box = document.getElementById('browser');
+  box.innerHTML = '<div class="empty">加载中…</div>';
+  try{
+    const r = await get(API+'/api/browse?path='+encodeURIComponent(path));
+    let html = '';
+    if(r.parent && r.path!=='/') html += `<div class="row" onclick="browse('${r.parent.replace(/'/g,"\\'")}')"><span class="ic">⬆️</span> .. <span class="sz">上级目录</span></div>`;
+    html += (r.entries||[]).map(e=>`
+      <div class="row ${chosen&&chosen.path===e.path&&chosen.mode==='folder'?'sel':''}" data-path="${e.path.replace(/"/g,'&quot;')}" data-isdir="${e.isdir}">
+        <span class="ic">${e.isdir?'📂':'📄'}</span> ${e.name}
+        <span class="sz">${e.isdir?'':e.size+' B'}</span>
+      </div>`).join('');
+    box.innerHTML = html || '<div class="empty">（空目录）</div>';
+    box.querySelectorAll('.row[data-path]').forEach(el=>el.onclick=()=>{
+      if(el.dataset.isdir==='true'){ browse(el.dataset.path); }
+      else { toast('请选择文件夹，而不是文件', 'err'); }
+    });
+  }catch(e){ box.innerHTML='<div class="empty">错误: '+e+'</div>'; }
+}
+function selectCurrent(){
+  if(!curPath || curPath==='/vol00'){ toast('请先进入某个硬盘的目录','err'); return; }
+  chosen = {path: curPath, mode:'folder', diskPath: chosen&&chosen.diskPath || diskRootOf(curPath)};
+  document.querySelector('input[name=mode][value=folder]').checked = true;
+  nameTouched = false;
+  autoName('folder');
+  syncChoice();
+  browse(curPath);
+}
+// 从子目录推断所属硬盘根（/vol00/<盘名>/... -> /vol00/<盘名>）
+function diskRootOf(p){
+  const seg = (p||'').split('/').filter(Boolean);
+  if(seg.length>=2) return '/'+seg.slice(0,2).join('/');
+  return p;
+}
+function syncChoice(){
+  const p = document.getElementById('srcPath');
+  const hint = document.getElementById('applyHint');
+  const btn = document.getElementById('applyBtn');
+  if(chosen){
+    const label = chosen.mode==='disk' ? '整盘' : '文件夹';
+    p.textContent = '['+label+'] ' + chosen.path;
+    btn.disabled = false;
+    hint.textContent = '将映射到 /vol1/1000/' + (document.getElementById('mountName').value||'…');
+  } else {
+    p.textContent = '（尚未选择）'; btn.disabled = true; hint.textContent='请先选择硬盘或文件夹';
+  }
+}
+document.getElementById('mountName').addEventListener('input', ()=>{ nameTouched = true; syncChoice(); });
+
+async function apply(){
+  if(!chosen){ toast('请先选择','err'); return; }
+  const name = document.getElementById('mountName').value.trim();
+  if(!name){ toast('请填写挂载名字','err'); return; }
+  const r = await post(API+'/api/apply', {src:chosen.path, name:name, mode:modeVal()});
+  if(r.ok){ toast('已挂载到 '+r.dst, 'ok'); loadRules(); }
+  else toast(r.error||'挂载失败','err');
+}
+
+async function loadRules(){
+  const tb = document.getElementById('rules');
+  try{
+    const r = await get(API+'/api/state');
+    if(!r.ok || !r.rules.length){ tb.innerHTML='<tr><td colspan="5" class="empty">还没有挂载规则</td></tr>'; return; }
+    tb.innerHTML = r.rules.map(x=>`
+      <tr>
+        <td>${x.name||''}</td>
+        <td class="mono">${x.src}</td>
+        <td class="mono">/vol1/1000/${x.name||''}</td>
+        <td><span class="pill ${x.mounted?'on':'off'}">${x.mounted?'已挂载':'已停用'}</span></td>
+        <td>
+          ${x.mounted?`<button class="btn-ghost btn-sm" onclick="unmount('${x.dst.replace(/'/g,"\\'")}')">卸载</button>`:''}
+          <button class="btn-danger btn-sm" onclick="removeRule('${x.dst.replace(/'/g,"\\'")}')">删除</button>
+        </td>
+      </tr>`).join('');
+  }catch(e){ tb.innerHTML='<tr><td colspan="5" class="empty">错误: '+e+'</td></tr>'; }
+}
+async function unmount(dst){ const r=await post(API+'/api/unmount',{dst}); toast(r.ok?'已卸载':(r.error||'失败'), r.ok?'ok':'err'); loadRules(); }
+async function removeRule(dst){ if(!confirm('删除这条规则？\n\n• 取消挂载\n• 移除「我的文件」里生成的空目录\n• 硬盘上的文件永不删除'))return; const r=await post(API+'/api/remove',{dst}); toast(r.ok?(r.dir_removed?'已删除，目录已移除':'已删除（目录非空，已保留）'):(r.error||'失败'),r.ok?'ok':'err'); loadRules(); }
+
+loadDevices();
+browse('/vol00');
+loadRules();
+</script>
+</body>
+</html>

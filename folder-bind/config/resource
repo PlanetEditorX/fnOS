@@ -1,0 +1,12 @@
+{
+  "data-share": {
+    "shares": [
+      {
+        "name": "fb-ui"
+      },
+      {
+        "name": "fb-ui/data"
+      }
+    ]
+  }
+}

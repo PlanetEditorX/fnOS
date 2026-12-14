@@ -1,0 +1,9 @@
+# Python / 系统临时文件
+__pycache__/
+*.pyc
+*.tmp
+.DS_Store
+
+# 只保留最新版本安装包，历史版本不入库
+folder-bind/build/*.fpk
+!folder-bind/build/folder-bind_1.1.5.fpk

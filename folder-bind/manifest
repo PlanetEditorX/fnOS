@@ -1,0 +1,12 @@
+appname      = folder-bind
+version      = 1.1.5
+display_name = 挂载外接存储
+desc         = 用图形界面把外接硬盘整盘或硬盘里的任意文件夹挂载到飞牛「我的文件」，自定义名称，开机自动恢复。不格式化、不改分区。
+platform     = all
+source       = thirdparty
+maintainer   = WorkBuddy
+distributor  = WorkBuddy
+install_type = root
+desktop_uidir    = ui
+desktop_applaunchname = folder-bind.Application
+ctl_stop     = true

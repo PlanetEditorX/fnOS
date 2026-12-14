@@ -1,0 +1,22 @@
+#!/bin/bash
+# 卸载后：停服务、卸载所有绑定、删除系统文件（不删硬盘数据）
+set -u
+[ -f /etc/folder-bind.rules.json ] && python3 - <<'PY'
+import json, subprocess
+try:
+    rules = json.load(open("/etc/folder-bind.rules.json", encoding="utf-8"))
+    for r in rules:
+        dst = r.get("dst","")
+        if dst.startswith("/vol1/1000/"):
+            subprocess.run("umount -l '%s' 2>/dev/null" % dst, shell=True)
+except Exception:
+    pass
+PY
+systemctl stop folder-bind.service >/dev/null 2>&1 || true
+systemctl disable folder-bind.service >/dev/null 2>&1 || true
+rm -f /etc/systemd/system/folder-bind.service
+rm -f /usr/local/sbin/folder-bind-helper.sh
+rm -f /etc/folder-bind.conf
+# 保留 rules.json 以便重装恢复；如需彻底清除可手动删除
+systemctl daemon-reload >/dev/null 2>&1 || true
+exit 0

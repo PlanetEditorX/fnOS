@@ -1,0 +1,12 @@
+#!/bin/bash
+# 应用中心 start/stop/status：控制 folder-bind.service
+UNIT=folder-bind.service
+case "${1:-}" in
+    start)
+        systemctl start "$UNIT" >/dev/null 2>&1 || true; exit 0 ;;
+    stop)
+        systemctl stop "$UNIT" >/dev/null 2>&1 || true; exit 0 ;;
+    status)
+        systemctl is-active "$UNIT" >/dev/null 2>&1 && exit 0 || exit 3 ;;
+    *) exit 1 ;;
+esac
