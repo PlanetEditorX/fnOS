@@ -7,7 +7,7 @@
 | 子目录 | 说明 |
 |---|---|
 | [`folder-bind/`](folder-bind/) | **挂载外接存储** — 带图形界面的第三方应用，把外接硬盘整盘或某个文件夹挂载到飞牛「我的文件」，支持自定义名称、开机自动恢复。含源码与最新安装包 v1.1.5。 |
-| [`tailscale-guard/`](tailscale-guard/) | **Tailscale 看门狗** — 探测局域网哨兵设备在线状态，自动启停 Tailscale，支持网页配置、生效时段与阈值防抖。含源码与最新安装包 v1.1.6。 |
+| [`tailscale-guard/`](tailscale-guard/) | **Tailscale 看门狗** — 探测局域网哨兵设备在线状态，自动启停 Tailscale，支持网页配置、生效时段与阈值防抖。含源码，安装包见 GitHub Releases（最新 v1.1.7）。 |
 | [`docs/`](docs/) | 实战文档与复盘。 |
 
 ## 实战复盘
@@ -16,5 +16,5 @@
 
 ## 说明
 
-- 各子目录各自独立，包含自己的源码、README 与打包产物。
+- 各子目录各自独立，包含自己的源码与 README；`folder-bind` 在库内附带最新安装包，`tailscale-guard` 的安装包由 GitHub Actions 发布到 Releases。
 - 插件基于 fnOS 的 `fnpack` 打包，详情见各子目录 README。

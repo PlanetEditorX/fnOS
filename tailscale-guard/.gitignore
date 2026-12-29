@@ -1,6 +1,5 @@
-# 构建产物（用 build.sh 重新生成；仅保留最新版本安装包入库）
+# 构建产物（用 build.sh 重新生成；安装包仅发布到 GitHub Release，不入库）
 *.fpk
-!build/tailscale-guard-1.1.6.fpk
 app.tgz
 
 # 本地测试产物

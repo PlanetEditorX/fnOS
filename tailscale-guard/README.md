@@ -57,7 +57,6 @@ idle ──(连续 START_THRESHOLD 次满足启动条件)──▶ active
 │   ├── install           # 安装向导：哨兵设备/时段/条件
 │   └── uninstall         # 卸载向导：是否清除数据
 ├── www/index.html        # Web 管理界面（前端）
-├── build/                # 打包产物（最新 v1.1.6）
 ├── install.sh            # 手动安装脚本（免打包）
 └── build.sh              # 构建脚本（生成 .fpk 发布包）
 ```
@@ -66,7 +65,7 @@ idle ──(连续 START_THRESHOLD 次满足启动条件)──▶ active
 
 ### 方式一：应用中心安装（.fpk）
 
-已提供打包好的安装包：[`build/tailscale-guard-1.1.6.fpk`](build/tailscale-guard-1.1.6.fpk)。
+从 [GitHub Releases](https://github.com/PlanetEditorX/fnOS/releases) 下载最新 `tailscale-guard-v<版本>` 中的 `.fpk` 资产（安装包不入库，仅随 Release 发布）。
 
 也可以在源码根目录执行构建，得到发布包：
 
