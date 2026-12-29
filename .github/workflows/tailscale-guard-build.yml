@@ -1,9 +1,12 @@
-name: Build Release
+name: Build Release (tailscale-guard)
 
-# 触发：推送到 main 或手动触发（Actions 页 → Run workflow）
+# monorepo 适配：仅在 tailscale-guard 相关文件变更或手动触发时构建
 on:
   push:
     branches: [ main ]
+    paths:
+      - 'tailscale-guard/**'
+      - '.github/workflows/tailscale-guard-build.yml'
   workflow_dispatch:
 
 jobs:
@@ -11,6 +14,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write   # 需要回写 manifest 与推送 tag
+    defaults:
+      run:
+        working-directory: tailscale-guard
     steps:
       - uses: actions/checkout@v4
 
@@ -40,6 +46,7 @@ jobs:
         run: bash build.sh
 
       # 提交版本递增 + 打 tag（[skip ci] 防止触发新一轮构建）
+      # tag 加应用前缀，避免 monorepo 中多应用版本冲突
       - name: Commit and tag
         env:
           NEW: ${{ steps.bump.outputs.new_version }}
@@ -47,10 +54,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add manifest
-          git commit -m "chore: 自动递增版本至 v${NEW} [skip ci]"
+          git commit -m "chore(tailscale-guard): 自动递增版本至 v${NEW} [skip ci]"
           git push
-          git tag "v${NEW}"
-          git push origin "v${NEW}"
+          git tag "tailscale-guard-v${NEW}"
+          git push origin "tailscale-guard-v${NEW}"
 
       # 发布 GitHub Release：.fpk 作为资产，Release 页面可直接下载
       - name: Create GitHub Release
@@ -58,6 +65,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NEW: ${{ steps.bump.outputs.new_version }}
         run: |
-          gh release create "v${NEW}" "tailscale-guard-${NEW}.fpk" \
-            --title "v${NEW}" \
+          gh release create "tailscale-guard-v${NEW}" "tailscale-guard-${NEW}.fpk" \
+            --title "tailscale-guard v${NEW}" \
             --generate-notes

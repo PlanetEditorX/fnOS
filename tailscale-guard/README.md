@@ -1,5 +1,7 @@
 # Tailscale 看门狗 (tailscale-guard)
 
+> 本应用位于 [fnOS 仓库](../) 的 `tailscale-guard/` 子目录，保留完整独立提交历史。
+
 飞牛 fnOS（fnOS/TRIM）应用：通过探测局域网内"哨兵设备"（手机、平板等随身设备）的在线状态，自动启停 Tailscale。
 
 - 哨兵全部离线 → 推断主人已出门 → **自动启动 Tailscale**，便于外部远程访问 NAS
@@ -55,6 +57,7 @@ idle ──(连续 START_THRESHOLD 次满足启动条件)──▶ active
 │   ├── install           # 安装向导：哨兵设备/时段/条件
 │   └── uninstall         # 卸载向导：是否清除数据
 ├── www/index.html        # Web 管理界面（前端）
+├── build/                # 打包产物（最新 v1.1.6）
 ├── install.sh            # 手动安装脚本（免打包）
 └── build.sh              # 构建脚本（生成 .fpk 发布包）
 ```
@@ -63,7 +66,9 @@ idle ──(连续 START_THRESHOLD 次满足启动条件)──▶ active
 
 ### 方式一：应用中心安装（.fpk）
 
-在源码根目录执行构建，得到发布包：
+已提供打包好的安装包：[`build/tailscale-guard-1.1.6.fpk`](build/tailscale-guard-1.1.6.fpk)。
+
+也可以在源码根目录执行构建，得到发布包：
 
 ```bash
 bash build.sh        # 生成 app.tgz 与 tailscale-guard-<版本>.fpk
@@ -73,10 +78,10 @@ bash build.sh        # 生成 app.tgz 与 tailscale-guard-<版本>.fpk
 
 ### 自动构建（GitHub Actions）
 
-推送到 `main` 分支会自动触发 `.github/workflows/build.yml`：
+推送到 `main` 分支且涉及 `tailscale-guard/**` 时，会触发仓库根的 [`.github/workflows/tailscale-guard-build.yml`](../.github/workflows/tailscale-guard-build.yml)：
 
 - 版本号自动递增（patch 位 `0-9`，满 `10` 进位：`1.0.9 → 1.1.0 → ... → 1.9.9 → 2.0.0`）
-- 更新 `manifest` 的 `version`/`changelog` 并提交、打 `v<版本>` tag
+- 更新 `manifest` 的 `version`/`changelog` 并提交、打 `tailscale-guard-v<版本>` tag
 - 构建 `.fpk` 并自动创建 **GitHub Release**（`.fpk` 作为资产，Release 页面可直接下载）
 
 也可在 Actions 页面点 **Run workflow** 手动触发。
