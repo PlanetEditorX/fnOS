@@ -26,26 +26,27 @@
 
 ## 安装
 
-已提供打包好的安装包：[`build/folder-bind_1.1.5.fpk`](build/folder-bind_1.1.5.fpk)。
+从 [GitHub Releases](https://github.com/PlanetEditorX/fnOS/releases) 下载最新 `folder-bind-v<版本>` 中的 `.fpk` 资产（安装包不入库，仅随 Release 发布；当前最新 v1.1.5）。
 
 在 fnOS 应用中心选择「本地安装 / 安装 FPK」，选中该文件安装即可。安装后应用以 root 权限运行（需要执行 mount）。
 
-## 从源码打包
+## 自动发版与从源码打包
 
-需要 fnOS 自带的 `fnpack` 工具（在 fnOS 机器上执行）：
+发版由仓库根的 [`.github/workflows/folder-bind-build.yml`](../.github/workflows/folder-bind-build.yml) 负责：在 Actions 页手动点 **Run workflow**，会自动依次递增 `manifest` 版本号、构建 `.fpk`、打 `folder-bind-v<版本>` tag 并发布 Release。
+
+本地打包只需在 `folder-bind` 目录执行：
 
 ```bash
-cd folder-bind
-fnpack build --nosign
-# 生成 folder-bind.fpk
+bash build.sh        # 生成 app.tgz 与 folder-bind-<版本>.fpk，并回写 manifest 的 checksum
 ```
 
-打包目录结构遵循 fnpack 约定：
+`build.sh` 复现了 fnOS 自带 `fnpack build --nosign` 的产物结构（也可在 fnOS 机器上直接执行 `fnpack build --nosign`）。目录结构遵循 fnpack 约定：
 
 ```
 folder-bind/
 ├── manifest              # 应用清单（名称、版本、显示名）
 ├── ICON.PNG / ICON_256.PNG  # 应用图标（64 / 256）
+├── build.sh              # 打包脚本（生成 app.tgz 与 .fpk）
 ├── app/
 │   ├── helper.sh         # 开机恢复挂载的辅助脚本
 │   └── ui/
@@ -54,8 +55,7 @@ folder-bind/
 │       ├── images/       # UI 图标
 │       └── www/index.html  # 前端页面
 ├── cmd/                  # 应用生命周期脚本（install/uninstall/main 等）
-├── config/               # 权限与资源声明
-└── build/                # 打包产物（最新 v1.1.5）
+└── config/               # 权限与资源声明
 ```
 
 ## 实现要点

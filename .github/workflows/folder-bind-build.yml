@@ -1,0 +1,56 @@
+name: Build Release (folder-bind)
+
+# 手动触发发版；每次运行自动依次递增版本号并发布 Release
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # 需要回写 manifest 与推送 tag
+    defaults:
+      run:
+        working-directory: folder-bind
+    steps:
+      - uses: actions/checkout@v4
+
+      # 版本递增：patch 位 0-9，满 10 进位 minor；minor 满 10 进位 major
+      # 例：1.0.8 -> 1.0.9 -> 1.1.0 -> ... -> 1.9.9 -> 2.0.0
+      - name: Bump version
+        id: bump
+        run: |
+          VER=$(sed -n 's/^version[[:space:]]*=[[:space:]]*//p' manifest | tr -d '[:space:]')
+          IFS=. read -r major minor patch <<< "$VER"
+          patch=$((patch+1))
+          if [ "$patch" -ge 10 ]; then patch=0; minor=$((minor+1)); fi
+          if [ "$minor" -ge 10 ]; then minor=0; major=$((major+1)); fi
+          NEW="$major.$minor.$patch"
+          echo "old_version=$VER" >> "$GITHUB_OUTPUT"
+          echo "new_version=$NEW" >> "$GITHUB_OUTPUT"
+          sed -i "s/^version[[:space:]]*=.*/version      = $NEW/" manifest
+
+      - name: Build package
+        run: bash build.sh
+
+      - name: Commit and tag
+        env:
+          NEW: ${{ steps.bump.outputs.new_version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest
+          git commit -m "chore(folder-bind): 自动递增版本至 v${NEW} [skip ci]"
+          git push
+          git tag "folder-bind-v${NEW}"
+          git push origin "folder-bind-v${NEW}"
+
+      # 发布 GitHub Release：.fpk 作为资产，Release 页面可直接下载
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW: ${{ steps.bump.outputs.new_version }}
+        run: |
+          gh release create "folder-bind-v${NEW}" "folder-bind-${NEW}.fpk" \
+            --title "folder-bind v${NEW}" \
+            --generate-notes

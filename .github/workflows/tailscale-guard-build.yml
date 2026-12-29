@@ -1,12 +1,7 @@
 name: Build Release (tailscale-guard)
 
-# monorepo 适配：仅在 tailscale-guard 相关文件变更或手动触发时构建
+# 手动触发发版；每次运行自动依次递增版本号并发布 Release
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - 'tailscale-guard/**'
-      - '.github/workflows/tailscale-guard-build.yml'
   workflow_dispatch:
 
 jobs:

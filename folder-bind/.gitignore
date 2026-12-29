@@ -1,0 +1,4 @@
+# 构建产物（用 build.sh 重新生成；安装包仅发布到 GitHub Release，不入库）
+*.fpk
+app.tgz
+build/
